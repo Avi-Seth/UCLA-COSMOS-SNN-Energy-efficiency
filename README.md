@@ -23,7 +23,7 @@ where AI coding assistants were permitted.
   [after first trying N-MNIST]. Adopted the LeNet-5 embedding
   (EmbedMNIST) suggested by Prof. Blair.
 - **Experiments, analysis and poster:** ran the window sweeps, analysed the
-  accuracy-energy tradeoff, drew the conclusions, made the poster and presented at the COSMOS culmininating event.
+  accuracy-energy tradeoff, drew the conclusions, made the poster and presented at the COSMOS culminating event.
   - **Learned NN training using PyTorch & snnTorch libraries.
 
 **Mentor: Prof. H. Tad Blair (UCLA Department of Psychology)**
@@ -32,7 +32,7 @@ where AI coding assistants were permitted.
   became Experiment 2.
 
 **AI assistance: Claude Opus (Anthropic)**
-- Wrote most of the code, plots and calculated energy cost based on my specifications/inputs.
+- Wrote most of the code and calculated energy cost based on my specifications/inputs.
 
 
 ![Project poster](COSMOS_SNN_Project.png)
