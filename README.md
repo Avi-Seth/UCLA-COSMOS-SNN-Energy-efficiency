@@ -14,7 +14,7 @@ where AI coding assistants were permitted.
 - **Research question and hypothesis:** can a single LIF neuron stay close to an
   equivalent ANN's accuracy while using less energy, and where does any saving come from?
 - **Experiment design:** a control ANN vs. a single LIF neuron, matched in input width,
-  parameters (85 each), data splits and training; a sweep over the LIF decision window;
+    parameters (85 each), sample sizes and training; a sweep over the LIF decision window;
   multiple random seeds per window.
 - **Energy comparison:** applied the memory-inclusive operation-cost model of
   Dampfhoffer et al. [1] to operation counts measured from each model.
@@ -24,7 +24,7 @@ where AI coding assistants were permitted.
   (EmbedMNIST) suggested by Prof. Blair.
 - **Experiments, analysis and poster:** ran the window sweeps, analysed the
   accuracy-energy tradeoff, drew the conclusions, made the poster and presented at the COSMOS culminating event.
-  - **Learned NN training using PyTorch & snnTorch libraries.
+- Learned NN training using PyTorch & snnTorch libraries.
 
 **Mentor: Prof. H. Tad Blair (UCLA Department of Psychology)**
 - Guided the research question, experimental design and interpretation throughout.
@@ -32,7 +32,8 @@ where AI coding assistants were permitted.
   became Experiment 2.
 
 **AI assistance: Claude Opus (Anthropic)**
-- Wrote most of the code and calculated energy cost based on my specifications/inputs.
+- Wrote most of the code and calculated energy cost based on my specifications/inputs. This includes the LeNet-5 script that made EmbedMNIST.
+- Helped draft the explanations in the notebooks and this README, which I edited.
 
 
 ![Project poster](COSMOS_SNN_Project.png)
@@ -45,7 +46,7 @@ Spiking neural networks (SNNs) are widely described as more energy-efficient tha
 
 ## Method
 
-Both groups have the same input width and one output, use the same class-balanced train/test splits (10,000 / 2,000), and are trained with binary cross-entropy for the same number of epochs.
+Both groups have the same input width and one output, use class-balanced train/test samples of the same size (10,000 / 2,000, drawn at random separately for each group), and are trained with binary cross-entropy for the same number of epochs.
 
 | Group | Input | Model | Decision |
 |---|---|---|---|
@@ -90,10 +91,10 @@ ANN control accuracy: **99.12%**.
 | 6/30 | 97.66 ± 0.12% | 1.46 pp | 0.44x |
 | 1/30 | 91.07 ± 0.23% | 8.05 pp | 0.07x |
 
-*Values from the window curve recorded in section 9 of `ann_vs_lif_embedding_sized.ipynb`.*
+*Values from the window curve recorded in section 9 of `ann_vs_lif_embedding_sized.ipynb`. The "stale" comment there is left over from an earlier version; the values were updated after it was written. Results vary from run to run: the last run saved in the notebook (July 30, 2026) gave 99.44% (ANN) and 98.18% (LIF) at 25/30.*
 
 - Modelled energy falls linearly as the window shrinks. The LIF arm becomes cheaper than the ANN only at or below about 13/30 (about 43%) of its window.
-- From 13/30 down to 7/30, accuracy stays roughly flat (98.3% to 98.6%), trailing the ANN by about 0.5 to 0.9 while using up to about half the modelled energy. Below 7/30, accuracy falls off sharply. Curve imitates expected logarithmic curve.
+- From 13/30 down to 7/30, accuracy stays roughly flat (98.2% to 98.6%), trailing the ANN by about 0.5 to 0.9 percentage points while saving up to about half the modelled energy. Below 7/30, accuracy falls off sharply. Curve imitates expected logarithmic curve.
 - The closest the 2E group came to the 0.5% target of 2C while also being cheaper was 0.53% (at 13/30), within the error bar.
 - **Conclusion:** Efficiency gain is tight. A large part is derived from spike sparsity with tradeoff against accuracy (consistent with [1]). The difference in results between Class 1 and Class 2 groups should serve as a criticism against the usage of industry standards like MNIST when comparing efficiencies of neural networks.
 
@@ -105,11 +106,13 @@ ANN control accuracy: **99.12%**.
 | `ann_vs_lif_normalsized.ipynb` | Experiment 1: 784-input ANN vs LIF on raw MNIST |
 | `ann_vs_lif_embedding_sized.ipynb` | Experiment 2: 84-input ANN vs LIF on EmbedMNIST, with energy model and window sweep |
 | `EmbedMNIST.npz` | LeNet-5 features: `train_X` (60000 x 84), `train_y`, `test_X` (10000 x 84), `test_y` |
+| `build_embed_dataset.py` | LeNet-5 script from July 2026 that made `EmbedMNIST.npz` (added December 2026) |
+| `EmbedMNIST_lenet5_seed0.pt`, `EmbedMNIST_metadata.json` | Trained LeNet-5 weights and dataset description, saved by that script |
 | `LeakLIF.ipynb` | Interactive single LIF neuron demo (ipywidgets) |
 | `Project_Diagrams.zip` | Poster figures (raster plots, LIF activity, data distributions, result plots) and a live LIF demo notebook |
 
 
-Both experiment notebooks also include per-sample spike raster plots and LIF membrane/spike plots that are not shown on the poster. The LeNet-5 training code used to produce `EmbedMNIST.npz` is not included; the extracted features are.
+Both experiment notebooks also include per-sample spike raster plots and LIF membrane/spike plots that are not shown on the poster. The LeNet-5 script `build_embed_dataset.py` is kept as it was run in July 2026. It won't run on another computer without small changes, such as its folder paths.
 
 ## Running the notebooks
 
@@ -123,9 +126,10 @@ The notebooks are written for Google Colab (a GPU is optional).
 
 ## Limitations
 
-- One layer, one output neuron, one binary task. Results may not transfer to deeper networks or other tasks.
+- Its a small network with one layer, one output neuron, one binary task. Results may not transfer to deeper networks or other tasks.
 - Energy is modelled for one class of digital accelerator, not measured on neuromorphic hardware.
 - The spike trains are a lossy re-encoding of the control's inputs, so the LIF arm can at best tie the ANN on accuracy. The encoding and the output neuron change together, so any accuracy gap reflects both.
+- The ANN is charged for all 84 inputs, although about half of them are exactly zero on average. On a newer chip design for ANN's that could skip zeros, the ANN would need about half the energy, and the LIF at 7/30 would no longer be cheaper.
 
 ## Acknowledgements
 
