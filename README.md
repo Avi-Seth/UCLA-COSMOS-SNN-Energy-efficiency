@@ -94,9 +94,18 @@ ANN control accuracy: **99.12%**.
 *Values from the window curve recorded in section 9 of `ann_vs_lif_embedding_sized.ipynb`. The "stale" comment there is left over from an earlier version; the values were updated after it was written. Results vary from run to run: the last run saved in the notebook (July 30, 2026) gave 99.44% (ANN) and 98.18% (LIF) at 25/30.*
 
 - Modelled energy falls linearly as the window shrinks. The LIF arm becomes cheaper than the ANN only at or below about 13/30 (about 43%) of its window.
-- From 13/30 down to 7/30, accuracy stays roughly flat (98.2% to 98.6%), trailing the ANN by about 0.5 to 0.9 percentage points while saving up to about half the modelled energy. Below 7/30, accuracy falls off sharply. Curve imitates expected logarithmic curve.
-- The closest the 2E group came to the 0.5% target of 2C while also being cheaper was 0.53% (at 13/30), within the error bar.
-- **Conclusion:** Efficiency gain is tight. A large part is derived from spike sparsity with tradeoff against accuracy (consistent with [1]). The difference in results between Class 1 and Class 2 groups should serve as a criticism against the usage of industry standards like MNIST when comparing efficiencies of neural networks.
+- At 7/30 the LIF neuron used about half the ANN's modelled energy (0.51x) and was 0.84 percentage points less accurate. This comes from the recorded sweep in the table above. The gap varies from run to run and can be larger.
+- The closest cheaper setting was 13/30, where the LIF neuron was 0.53 percentage points below the ANN (98.59 ± 0.17% against 99.12%). This is the result the poster reports as ±0.5%.
+- **Conclusion:** The LIF neuron can use less modelled energy than the ANN at nearly the same accuracy, but the margin is small. A large part of the saving comes from spike sparsity, which trades off against accuracy (consistent with [1]). The difference between Experiment 1 and Experiment 2 is a caution against relying on standard datasets like MNIST when comparing the efficiency of neural networks.
+
+## Notes on the poster
+
+The poster is kept as it was presented at COSMOS. Four points are more precise here:
+
+- **Accuracy gap.** The ±0.5% in the poster's Conclusion refers to the window just left of the efficiency boundary, 13/30 in the table above (0.53 percentage points).
+- **Energy formula.** The poster writes the LIF cost as `16.33 x n + 11.8 x T`, with `n` as the number of synapses. The first term should count input spikes (`N_AC` above), which is what the poster's EmbedMNIST energy plot uses.
+- **Decay cost.** The poster says spike sparsity reduces both accumulate and decay costs. Fewer spikes reduce only the accumulate cost. The decay cost falls because the window is shorter.
+- **Raw MNIST.** The poster says MNIST was not used. That refers to the main comparison. Raw MNIST was run as Experiment 1 and appears in the two left-hand result plots.
 
 ## Repository contents
 
