@@ -1,0 +1,70 @@
+{
+  "name": "EmbedMNIST",
+  "description": "84-d post-ReLU activations of LeNet-5 layer fc2 (final hidden layer, immediately before the 10-way output layer), one vector per MNIST image.",
+  "arrays": {
+    "train_X": [
+      [
+        60000,
+        84
+      ],
+      "float32"
+    ],
+    "train_y": [
+      [
+        60000
+      ],
+      "int64, digit 0-9"
+    ],
+    "test_X": [
+      [
+        10000,
+        84
+      ],
+      "float32"
+    ],
+    "test_y": [
+      [
+        10000
+      ],
+      "int64, digit 0-9"
+    ]
+  },
+  "row_order": "identical to the original MNIST idx file order; row i of train_X corresponds to training image i",
+  "encoder": {
+    "arch": "LeNet-5 topology (LeCun 1998) with ReLU + max-pool",
+    "penultimate_layer": "fc2, Linear(120->84), activations taken AFTER ReLU",
+    "training": "4 epochs, Adam lr=1e-3, batch 128, torch.manual_seed(0), torch.set_num_threads(1), no augmentation",
+    "input_normalization": "x/255 then (x-0.1307)/0.3081",
+    "torch_version": "2.13.0+cu130",
+    "test_accuracy": 0.9887,
+    "train_accuracy_in_sample": 0.9905,
+    "weights_file": "EmbedMNIST_lenet5_seed0.pt"
+  },
+  "verification": {
+    "bit_identical_to_original_run": true,
+    "max_abs_activation_diff": 0.0
+  },
+  "caveats": [
+    "train_X is IN-SAMPLE: the encoder was fit on these exact images, so train embeddings are more cleanly separated than test embeddings. Do not tune or evaluate a downstream model on train_X and expect test_X numbers.",
+    "15 of 84 dimensions are identically zero across all 70,000 samples (dead ReLU units); effective dimensionality is 69. Constant columns will break any method that divides by per-feature variance.",
+    "Activations are unbounded above (max ~27) and not standardized."
+  ],
+  "dead_dimensions_all_zero_everywhere": [
+    5,
+    13,
+    22,
+    33,
+    38,
+    39,
+    44,
+    47,
+    50,
+    52,
+    54,
+    59,
+    61,
+    73,
+    81
+  ],
+  "_written_by": "claude_build_embed_dataset.py"
+}
